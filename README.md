@@ -1,6 +1,6 @@
 # cuRobo Panda motion planning
 
-This first release of the Panda planning experiments benchmarks a fixed start configuration and end-effector goal in the cuRobo table scene.
+The benchmark uses a fixed start configuration and end-effector goal in the cuRobo table scene.
 
 ## Run the benchmark
 
@@ -11,3 +11,39 @@ python experiments/curobo_benchmark.py --runs 20
 ```
 
 After warm-up, the script records solve time, joint path length and trajectory duration. See experiments/results/ for per-trial CSV and summary JSON files.
+
+## Panda trajectory and MuJoCo replay
+
+[Watch the replay](experiments/results/panda_curobo_demo.mp4) | [Inspect the metrics](experiments/results/panda_curobo_metrics.json)
+
+![Seven joint profiles](experiments/results/panda_curobo_joint_plot.png)
+
+In the recorded RTX 4090 run, cuRobo produced 62 samples at 20 ms intervals. The trajectory spans 1.22 s. The reported 37.532 ms is the solver time for this run. The video slows playback and holds the final frame. MuJoCo displays planned joint positions without simulating a torque controller.
+
+### Reproduce the replay
+
+Set PROJECT in both run_demo.sh and experiments/panda_curobo_mujoco.py to your checkout. The launcher expects Slurm, CUDA, and a .venv-curobo environment with cuRobo 0.7.8, PyTorch, Warp 1.7.2, MuJoCo 3.2.7, NumPy, Matplotlib, imageio and imageio-ffmpeg.
+
+From the project root, prepare the replay model from a local cuRobo 0.7.8 checkout. The copy omits incompatible inertial tags and is intended only for kinematic playback. The script checks for this file even with --no-video.
+
+```bash
+python - <<'PY'
+from pathlib import Path
+from shutil import copyfile
+import xml.etree.ElementTree as ET
+
+src = Path("third_party/curobo/src/curobo/content/assets/robot/franka_description")
+dst = Path("experiments/generated/franka")
+tree = ET.parse(src / "franka_panda.urdf")
+dst.mkdir(parents=True, exist_ok=True)
+for mesh in (src / "meshes/collision").glob("*.obj"):
+    copyfile(mesh, dst / mesh.name)
+for link in tree.findall("link"):
+    for inertia in link.findall("inertial"):
+        link.remove(inertia)
+tree.write(dst / "franka_panda_mujoco.urdf", encoding="utf-8", xml_declaration=True)
+PY
+srun --gpus=1 bash run_demo.sh
+```
+
+The run writes the joint trajectory CSV, metrics, plot, poster and MP4 under experiments/results/. Existing demo outputs there are replaced.
