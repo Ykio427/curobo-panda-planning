@@ -8,20 +8,15 @@ from pathlib import Path
 
 os.environ.setdefault("MUJOCO_GL", "egl")
 
-import imageio.v2 as imageio
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import mujoco
 import numpy as np
 import torch
 
-from curobo.types.base import TensorDeviceType
-from curobo.types.math import Pose
-from curobo.types.robot import JointState
-from curobo.wrap.reacher.motion_gen import MotionGen, MotionGenConfig, MotionGenPlanConfig
+from panda_task import JOINT_NAMES, load_settings, prepare
 
-PROJECT = Path("/data/yezhengfu/robot_motion_control")
+PROJECT = Path(__file__).resolve().parents[1]
 MODEL_PATH = PROJECT / "experiments/generated/franka/franka_panda_mujoco.urdf"
 RESULT_DIR = PROJECT / "experiments/results"
 CSV_PATH = RESULT_DIR / "panda_curobo_trajectory.csv"
@@ -29,50 +24,12 @@ VIDEO_PATH = RESULT_DIR / "panda_curobo_demo.mp4"
 POSTER_PATH = RESULT_DIR / "panda_curobo_poster.png"
 PLOT_PATH = RESULT_DIR / "panda_curobo_joint_plot.png"
 METRICS_PATH = RESULT_DIR / "panda_curobo_metrics.json"
-JOINT_NAMES = [f"panda_joint{i}" for i in range(1, 8)]
-START_OFFSET = [0.45, -0.25, 0.35, 0.18, -0.35, -0.22, 0.45]
 
 
-def plan_with_curobo():
+def plan_with_curobo(cfg):
     print("[1/4] Loading Panda and warming up cuRobo on the GPU...")
-    tensor_args = TensorDeviceType(device=torch.device("cuda:0"))
-    config = MotionGenConfig.load_from_robot_config(
-        "franka.yml",
-        "collision_table.yml",
-        tensor_args,
-        interpolation_dt=0.02,
-        interpolation_steps=10000,
-        use_cuda_graph=True,
-    )
-    planner = MotionGen(config)
-    planner.warmup()
-
-    retract = planner.get_retract_config()
-    goal_kinematics = planner.compute_kinematics(
-        JointState.from_position(retract.view(1, -1))
-    )
-    goal_pose = Pose(
-        goal_kinematics.ee_pos_seq.squeeze(),
-        quaternion=goal_kinematics.ee_quat_seq.squeeze(),
-    )
-
-    start = JointState.from_position(
-        retract.view(1, -1).clone(), joint_names=JOINT_NAMES
-    )
-    offset = torch.tensor(
-        START_OFFSET, device=start.position.device, dtype=start.position.dtype
-    )
-    start.position[0] += offset
-
-    result = planner.plan_single(
-        start,
-        goal_pose,
-        MotionGenPlanConfig(
-            max_attempts=5,
-            timeout=10.0,
-            time_dilation_factor=0.5,
-        ),
-    )
+    solve, warmup_ms = prepare(cfg)
+    result, wall_ms = solve()
     if not bool(result.success.item()):
         raise RuntimeError(f"cuRobo planning failed: {result.status}")
 
@@ -82,7 +39,7 @@ def plan_with_curobo():
     solve_time = float(result.solve_time)
     print(f"      Planning succeeded: {solve_time * 1000:.2f} ms")
     print(f"      Trajectory: {positions.shape[0]} points, dt={dt:.4f} s")
-    return positions, dt, solve_time
+    return positions, dt, solve_time, warmup_ms, wall_ms
 
 
 def compute_metrics(positions, dt, solve_time):
@@ -152,6 +109,8 @@ def resample_for_video(positions, dt, fps, playback_scale):
 
 def render_with_mujoco(positions, dt, fps=30, playback_scale=2.0):
     print("[3/4] Rendering Panda motion with MuJoCo EGL...")
+    import mujoco
+    import imageio.v2 as imageio
     model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
     data = mujoco.MjData(model)
 
@@ -209,6 +168,7 @@ def render_with_mujoco(positions, dt, fps=30, playback_scale=2.0):
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path)
     parser.add_argument("--no-video", action="store_true", help="skip MuJoCo video rendering")
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--playback-scale", type=float, default=2.0)
@@ -219,11 +179,13 @@ def main():
     args = parse_args()
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA is unavailable. Run this inside a Slurm GPU job.")
-    if not MODEL_PATH.exists():
+    cfg = load_settings(args.config)
+    if not args.no_video and not MODEL_PATH.is_file():
         raise FileNotFoundError(MODEL_PATH)
 
-    positions, dt, solve_time = plan_with_curobo()
+    positions, dt, solve_time, warmup_ms, wall_ms = plan_with_curobo(cfg)
     metrics = compute_metrics(positions, dt, solve_time)
+    metrics.update(settings=cfg, warmup_ms=warmup_ms, plan_wall_ms=wall_ms)
     save_results(positions, dt, metrics)
     if not args.no_video:
         render_with_mujoco(positions, dt, fps=args.fps, playback_scale=args.playback_scale)

@@ -4,7 +4,7 @@ The benchmark uses a fixed start configuration and end-effector goal in the cuRo
 
 ## Run the benchmark
 
-Use a CUDA GPU with cuRobo 0.7.8, PyTorch and NumPy installed. Set the PROJECT path in experiments/curobo_benchmark.py to your checkout before running.
+Use a CUDA GPU with cuRobo 0.7.8, PyTorch and NumPy installed. The script locates the checkout automatically.
 
 ```bash
 python experiments/curobo_benchmark.py --runs 20
@@ -22,9 +22,9 @@ In the recorded RTX 4090 run, cuRobo produced 62 samples at 20 ms intervals. The
 
 ### Reproduce the replay
 
-Set PROJECT in both run_demo.sh and experiments/panda_curobo_mujoco.py to your checkout. The launcher expects Slurm, CUDA, and a .venv-curobo environment with cuRobo 0.7.8, PyTorch, Warp 1.7.2, MuJoCo 3.2.7, NumPy, Matplotlib, imageio and imageio-ffmpeg.
+The launcher expects Slurm, CUDA, and a .venv-curobo environment with cuRobo 0.7.8, PyTorch, Warp 1.7.2, MuJoCo 3.2.7, NumPy, Matplotlib, imageio and imageio-ffmpeg.
 
-From the project root, prepare the replay model from a local cuRobo 0.7.8 checkout. The copy omits incompatible inertial tags and is intended only for kinematic playback. The script checks for this file even with --no-video.
+From the project root, prepare the replay model from a local cuRobo 0.7.8 checkout. The copy omits incompatible inertial tags and is intended only for kinematic playback. Use --no-video to skip rendering and the model check.
 
 ```bash
 python - <<'PY'
@@ -47,3 +47,5 @@ srun --gpus=1 bash run_demo.sh
 ```
 
 The run writes the joint trajectory CSV, metrics, plot, poster and MP4 under experiments/results/. Existing demo outputs there are replaced.
+
+[GPU benchmark results and configuration](docs/stage2-benchmark.md)

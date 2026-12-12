@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT=/data/yezhengfu/robot_motion_control
+PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PROJECT"
 
 if [[ -z "${SLURM_JOB_ID:-}" ]] || [[ -z "${CUDA_VISIBLE_DEVICES:-}" ]]; then
@@ -12,16 +12,16 @@ if [[ -z "${SLURM_JOB_ID:-}" ]] || [[ -z "${CUDA_VISIBLE_DEVICES:-}" ]]; then
 fi
 
 source .venv-curobo/bin/activate
-export CUDA_HOME=/usr/local/cuda
-export TORCH_CUDA_ARCH_LIST=8.9
+export CUDA_HOME="${CUDA_HOME:-/usr/local/cuda}"
+export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-8.9}"
 export CUROBO_USE_LRU_CACHE=1
 export MUJOCO_GL=egl
 export MPLBACKEND=Agg
 
-python - <<'PY'
+python - "$@" <<'PY'
 import torch
 import warp as wp
-import mujoco
+import sys
 import curobo
 
 wp.init()
@@ -30,7 +30,9 @@ assert "cuda:0" in [str(device) for device in wp.get_devices()], "Warp cannot ac
 print("PyTorch:", torch.__version__)
 print("GPU:", torch.cuda.get_device_name(0))
 print("Warp:", wp.__version__)
-print("MuJoCo:", mujoco.__version__)
+if "--no-video" not in sys.argv:
+    import mujoco
+    print("MuJoCo:", mujoco.__version__)
 print("cuRobo:", curobo.__file__)
 PY
 
