@@ -55,3 +55,9 @@ The run writes the joint trajectory CSV, metrics, plot, poster and MP4 under exp
 With a ROS 2 Humble / MoveIt Panda Apptainer environment at container/rootfs/ubuntu22, run `bash run_ompl_baseline.sh`. Then use the cuRobo environment and a Slurm GPU allocation to run `srun --gpus=1 bash run_planner_comparison.sh`.
 
 [Read the 20-trial comparison](experiments/results/PLANNER_COMPARISON.md) or [inspect the ROS package](ros2_ws/src/planner_benchmark).
+
+## Static obstacles and dynamic replanning
+
+Run `srun --gpus=1 bash run_obstacle_benchmark.sh` for the static obstacle benchmark. With the replay model prepared, run `srun --gpus=1 bash run_obstacle_visualization.sh` for the cubby scene or `srun --gpus=1 bash run_dynamic_replanning.sh` to insert a blocker along the original path and plan again.
+
+[Watch the replanning replay](experiments/results/curobo_dynamic_replanning.mp4) or [inspect the recorded metrics](experiments/results/curobo_dynamic_replanning_metrics.json). The distance metric measures the end effector to the obstacle center.
