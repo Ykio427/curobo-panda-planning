@@ -49,3 +49,9 @@ srun --gpus=1 bash run_demo.sh
 The run writes the joint trajectory CSV, metrics, plot, poster and MP4 under experiments/results/. Existing demo outputs there are replaced.
 
 [GPU benchmark results and configuration](docs/stage2-benchmark.md)
+
+## MoveIt 2 and OMPL baseline
+
+With a ROS 2 Humble / MoveIt Panda Apptainer environment at container/rootfs/ubuntu22, run `bash run_ompl_baseline.sh`. Then use the cuRobo environment and a Slurm GPU allocation to run `srun --gpus=1 bash run_planner_comparison.sh`.
+
+[Read the 20-trial comparison](experiments/results/PLANNER_COMPARISON.md) or [inspect the ROS package](ros2_ws/src/planner_benchmark).
