@@ -1,0 +1,37 @@
+{
+  "backend": "cuRobo",
+  "jobs": 1,
+  "requested": 100,
+  "measured": 100,
+  "completed": 100,
+  "replanned": 100,
+  "failed_seeds": [],
+  "contacts": 0,
+  "min_gap_mm": 52.35907772551806,
+  "placement_mm": {
+    "n": 100,
+    "p50": 3.190584245095195,
+    "p95": 3.961028353782309,
+    "maximum": 4.2754567113366875
+  },
+  "worker_ms": {
+    "n": 100,
+    "p50": 270.84632698097266,
+    "p95": 288.1642259802902,
+    "maximum": 531.6666099824943
+  },
+  "gpu_ms": {
+    "n": 100,
+    "p50": 135.77903850818984,
+    "p95": 139.3688866053708,
+    "maximum": 395.40571201359853
+  },
+  "max_cycle_ms": 2.8782340232282877,
+  "cycles": 413472,
+  "over_2ms": 143,
+  "scans": 2398,
+  "scans_over_100ms": 0,
+  "workers_over_100ms": 100,
+  "clear_ok": true,
+  "blocked_ok": true
+}

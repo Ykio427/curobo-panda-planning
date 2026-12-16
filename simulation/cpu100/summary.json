@@ -1,0 +1,32 @@
+{
+  "backend": "CPU IK",
+  "jobs": 4,
+  "requested": 100,
+  "measured": 100,
+  "completed": 100,
+  "replanned": 100,
+  "failed_seeds": [],
+  "contacts": 0,
+  "min_gap_mm": 42.355759728182285,
+  "placement_mm": {
+    "n": 100,
+    "p50": 2.771534122309153,
+    "p95": 3.25246833499515,
+    "maximum": 3.4905159191051554
+  },
+  "worker_ms": {
+    "n": 100,
+    "p50": 211.7078000010224,
+    "p95": 347.1770949981874,
+    "maximum": 449.70070000272244
+  },
+  "gpu_ms": null,
+  "max_cycle_ms": 35.867500002495944,
+  "cycles": 411069,
+  "over_2ms": 8314,
+  "scans": 2397,
+  "scans_over_100ms": 0,
+  "workers_over_100ms": 96,
+  "clear_ok": true,
+  "blocked_ok": true
+}

@@ -1,0 +1,6 @@
+/model/assets/
+/model/*.xml
+/results*/
+/phase1-*/
+/loaded-*/
+__pycache__/

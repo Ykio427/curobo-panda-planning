@@ -14,6 +14,14 @@ This project tests whether a seven-joint Franka Panda can resume a motion after 
 
 The basic benchmark uses a fixed start configuration and end-effector goal in the cuRobo table scene.
 
+## Carrying a payload past a moving obstacle
+
+[Simulation guide](simulation/README.md) · [100-scene results](simulation/PHASE1_ACCEPTANCE.md) · [CPU replay](simulation/media/loaded.mp4)
+
+![Panda carrying the yellow block over a virtual obstacle](simulation/media/loaded.png)
+
+The controller checks the route during transport, stops on predicted conflict, keeps gripping the block and rechecks the new trajectory before resuming. The RTX 4090 batch completed 100 of 100 bounded crossing scenarios. The smallest sampled clearance was 52.36 mm. Control computation exceeded 2 ms in 143 of 413,472 cycles. The simulation uses obstacle positions from MuJoCo and does not establish hard real-time operation.
+
 ## Run the benchmark
 
 Use a CUDA GPU with cuRobo 0.7.8, PyTorch and NumPy installed. The script locates the checkout automatically.
