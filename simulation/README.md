@@ -1,8 +1,14 @@
 # Panda 移动避障与带载搬运
 
-[搬运回放](media/loaded.mp4) · [抓取回放](media/transfer.mp4) · [验收报告](PHASE1_ACCEPTANCE.md) · [GPU 汇总](gpu100-summary.json)
+[4090 带载绕障回放](gpu-replay/crossing.mp4) · [早期 CPU 回放](media/loaded.mp4) · [抓取回放](media/transfer.mp4) · [验收报告](PHASE1_ACCEPTANCE.md) · [GPU 汇总](gpu100-summary.json)
 
-两个视频来自早期 CPU 仿真，展示动作流程。下列 GPU 数据来自另行运行的 RTX 4090 批测。
+[![第 0 场带载绕障](gpu-replay/crossing.png)](gpu-replay/crossing.mp4)
+
+主视频使用 100 场 RTX 4090 实验中第 0 场的原始记录，在 MuJoCo 中以半速回放，末尾定格。抓取回放和早期搬运回放来自 CPU 仿真。
+
+视频约 5.6 秒时开始制动，约 7.3 秒时恢复运动。虚线表示原定直行路线，绿色实线记录方块中心的实际轨迹，红圈标出球横穿的侧视位置。间隙采用三维几何采样值。本场最小间隙 90.53 mm，最终放置误差 3.51 mm。GPU 更新与求解用时 395.41 ms，包含在后台总耗时 531.67 ms 内。
+
+准备好模型与依赖后，在 simulation 目录执行 python render_crossing.py gpu-replay 即可从 [原始轨迹](gpu-replay/cross_0.npy) 和 [逐场报告](gpu-replay/report.json) 重新生成视频，无需再次规划。
 
 ## 两组实验回答不同问题
 

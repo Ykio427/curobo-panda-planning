@@ -28,4 +28,4 @@
 
 ## 数据来源
 
-本机逐场记录在 cpu100 目录。gpu100-summary.json 来自服务器终端打印的汇总，运行目录为 transfer-im4uiif3/phase1-9btddq8e。未读取服务器逐场文件，无法统计备用候选使用次数。复现步骤见 [仿真指南](README.md)。
+本机逐场记录在 cpu100 目录。gpu100-summary.json 来自服务器终端打印的汇总，运行目录为 transfer-im4uiif3/phase1-9btddq8e。已核对[服务器逐场报告](gpu-replay/report.json)与汇总一致。100 场横穿均记录一次重规划，全部采用 swept 种子，未切换到 static_seed。复现步骤见 [仿真指南](README.md)。
