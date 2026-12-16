@@ -1,6 +1,18 @@
 # cuRobo Panda motion planning
 
-The benchmark uses a fixed start configuration and end-effector goal in the cuRobo table scene.
+This project tests whether a seven-joint Franka Panda can resume a motion after a new obstacle blocks its path. cuRobo generates trajectories, MuJoCo supplies simulated depth and replay, and a ROS 2 mock controller reports the stopped joint positions used for the next plan.
+
+[中文导读](docs/PROJECT_GUIDE_ZH.md) · [复现实验](PROJECT_WALKTHROUGH.md) · [Implementation notes](docs/IMPLEMENTATION.md) · [Watch the detour](experiments/results/curobo_dynamic_replanning.mp4)
+
+![Panda replanning around a box](experiments/results/curobo_dynamic_replanning.png)
+
+| Experiment | Recorded result | Scope |
+|---|---|---|
+| [Planning comparison](experiments/results/PLANNER_COMPARISON.md) | cuRobo 34.39 ms vs RRTConnect 42.49 ms median | 20 trials each on one task |
+| [Dynamic replanning](experiments/results/MULTISCENE_BENCHMARK.md) | 28/30 completed, median 71.62 ms for successes | Fixed scene set, including two failures |
+| [Online depth handoff](docs/planning-batch-178.md) | 5/5 runs exited successfully | Simulated controller, one fixture |
+
+The basic benchmark uses a fixed start configuration and end-effector goal in the cuRobo table scene.
 
 ## Run the benchmark
 
@@ -61,3 +73,22 @@ With a ROS 2 Humble / MoveIt Panda Apptainer environment at container/rootfs/ubu
 Run `srun --gpus=1 bash run_obstacle_benchmark.sh` for the static obstacle benchmark. With the replay model prepared, run `srun --gpus=1 bash run_obstacle_visualization.sh` for the cubby scene or `srun --gpus=1 bash run_dynamic_replanning.sh` to insert a blocker along the original path and plan again.
 
 [Watch the replanning replay](experiments/results/curobo_dynamic_replanning.mp4) or [inspect the recorded metrics](experiments/results/curobo_dynamic_replanning_metrics.json). The distance metric measures the end effector to the obstacle center.
+
+## From a new depth frame to a resumed trajectory
+
+After motion starts, the mock client requests a simulated depth frame. A known box size and a segmentation mask help estimate the obstacle center. The client cancels the old goal and waits for stable joint feedback. cuRobo plans from that observed configuration. The same controller receives the new trajectory.
+
+Run each command from the project root with Slurm, the GPU environment and the ROS 2 mock environment prepared. The paired run generates the CSV used by the [repeat tests](docs/planning-batch-178.md).
+
+```bash
+srun --gpus=1 bash run_multiscene_benchmark.sh
+srun --gpus=1 env PANDA_DEPTH_PAIRED=1 bash run_multiscene_benchmark.sh
+srun --gpus=1 env PANDA_ONLINE_DEPTH=1 bash run_mock_replan_handoff.sh
+srun --gpus=1 bash run_online_depth_repeats.sh 5
+```
+
+This simulation uses a prevalidated obstacle and slowed execution. It does not establish continuous moving-obstacle avoidance, real-time deadlines or physical stopping performance. Keep the ROS graph isolated from hardware.
+
+## References
+
+[cuRobo](https://github.com/NVlabs/curobo) · [MoveIt 2](https://github.com/moveit/moveit2) · [MuJoCo](https://github.com/google-deepmind/mujoco) · [Source snapshot](https://github.com/Ykio427/panda-motion-planning/tree/9995ae4c9b94d1873bb3a8211b6dd8e9cbfea11b)
